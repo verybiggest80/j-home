@@ -63,4 +63,8 @@ span.a,small.a{color:var(--at)}span.b,small.b{color:var(--bt)}
 .code{font:700 34px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;user-select:all;-webkit-user-select:all}
 .tip{padding:14px 16px;border-radius:14px;background:var(--soft);font-size:15px}
 .invite{margin:16px 20px 0}
+.edit{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--mute);flex:none}.edit svg{width:17px;height:17px}
+dialog{width:min(320px,calc(100vw - 48px));padding:22px 20px 16px;border:0;border-radius:20px;background:var(--bg);color:var(--ink);text-align:center;box-shadow:0 12px 40px #0006}dialog::backdrop{background:#0009}
+dialog p{margin-top:6px;overflow-wrap:anywhere}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.choices button{min-height:48px;border-radius:12px;background:var(--soft);font-weight:600}.choices .yes{background:#c0232c;color:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

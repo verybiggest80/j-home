@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import {
-  Bus, ChevronLeft, ChevronRight, Clapperboard, CloudOff, HandCoins, HeartPulse, House, Lightbulb, Plane, Plus, ReceiptText,
+  Bus, ChevronLeft, ChevronRight, Clapperboard, CloudOff, HandCoins, HeartPulse, House, Lightbulb, Pencil, Plane, Plus, ReceiptText,
   Settings, ShoppingBag, ShoppingBasket, Utensils, X, type LucideIcon,
 } from 'lucide-react'
 import {
@@ -151,8 +151,26 @@ function Row({ e, me, people, onOpen }: { e: SavedEntry; me: Seat; people: House
         {e.kind === 'expense' && <small className={mine === 0 ? '' : mine > 0 ? me : other(me)}>
           {mine === 0 ? '不用分' : mine > 0 ? `你可收回 ${money(mine)}` : `你欠 ${money(mine)}`}</small>}
       </span>
+      <span className="edit"><Pencil role="img" aria-label="修改" /></span>
     </button></li>
   )
+}
+
+/** 刪除按鈕：先問一次，確定了才刪。 */
+function DeleteButton({ label, what, onDelete }: { label: string; what: string; onDelete: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  return <>
+    <button type="button" className="danger" onClick={() => ref.current?.showModal()}>{label}</button>
+    <dialog ref={ref} role="alertdialog" aria-labelledby="ask" onKeyDown={(e) => e.stopPropagation()}>
+      <h2 id="ask">確定要刪除嗎？</h2>
+      <p>{what}</p>
+      <p className="hint">兩支手機上都會刪掉。</p>
+      <div className="choices">
+        <button type="button" onClick={() => ref.current?.close()}>取消</button>
+        <button type="button" className="yes" onClick={() => { ref.current?.close(); onDelete() }}>刪除</button>
+      </div>
+    </dialog>
+  </>
 }
 
 export function Sheet({ title, onClose, action, onSubmit, disabled, children }: {
@@ -242,7 +260,7 @@ function EntrySheet({ me, people, old, onClose, onSave, onRemove }: SheetProps) 
             </label>))}</div>
         : amount > 0 && <p className="hint">{seats.map((s) => `${name(s)}負擔 ${money(shares[s])}`).join('，')}</p>}
       <label className="field"><span>日期</span><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
-      {old && <button type="button" className="danger" onClick={() => onRemove(old)}>刪除這筆帳</button>}
+      {old && <DeleteButton label="刪除這筆帳" what={`${old.title || category(old.category)[0]}，NT$${money(old.amount)}`} onDelete={() => onRemove(old)} />}
     </Sheet>
   )
 }
@@ -259,7 +277,7 @@ function SettleSheet({ me, people, net, old, onClose, onSave, onRemove }: SheetP
       <Amount value={amount} onChange={setAmount} />
       <p className="hint">這裡只做記錄，不會真的轉帳。</p>
       <label className="field"><span>日期</span><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
-      {old && <button type="button" className="danger" onClick={() => onRemove(old)}>刪除這筆還款</button>}
+      {old && <DeleteButton label="刪除這筆還款" what={`還款，NT$${money(old.amount)}`} onDelete={() => onRemove(old)} />}
     </Sheet>
   )
 }

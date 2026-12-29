@@ -81,6 +81,13 @@ try {
   // 刪除與復原
   await b.getByRole('button', { name: /週末聚餐/ }).click()
   await b.getByText('刪除這筆帳').click()
+  await b.getByRole('alertdialog').waitFor()
+  await b.shot('9-confirm')
+  await b.getByRole('button', { name: '取消' }).click()
+  await b.getByRole('alertdialog').waitFor({ state: 'hidden' })
+  await shows(a, '耶比！太太 owes you', '600') // 按取消不會刪
+  await b.getByText('刪除這筆帳').click()
+  await b.getByRole('button', { name: '刪除', exact: true }).click()
   await shows(a, '先別買Vision Pro，You owe 太太', '40'); await a.shot('8-a-owes'); await shows(b, '耶比！先生 owes you', '40')
   await b.getByText('復原').click()
   await shows(a, '耶比！太太 owes you', '600')
