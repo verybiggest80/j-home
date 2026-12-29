@@ -21,7 +21,10 @@ self.addEventListener('fetch', (e) => {
   }
   if (e.request.mode === 'navigate') {
     e.respondWith(fetch(e.request).then((r) => save(HOME, r)).catch(async () => (await caches.match(HOME)) ?? Response.error()))
-  } else {
+  } else if (url.pathname.includes('/assets/')) {
+    // 檔名帶版本，內容不會變，先用存好的
     e.respondWith(caches.match(e.request).then((hit) => hit ?? fetch(e.request).then((r) => save(e.request, r))))
+  } else {
+    e.respondWith(fetch(e.request).then((r) => save(e.request, r)).catch(async () => (await caches.match(e.request)) ?? Response.error()))
   }
 })
