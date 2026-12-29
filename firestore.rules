@@ -3,6 +3,7 @@ rules_version = '2';
 // 資料架構
 //   households/{hid}                 一個家（最多兩人，分別坐在 a、b 兩個位置）
 //   households/{hid}/expenses/{id}   帳目與還款
+//   households/{hid}/projects/{id}   專案（家庭支出、某次旅遊）；帳目的 project 沒填就是預設專案 home
 //   invites/{code}                   給另一半的邀請碼
 // 之後的共同行事曆會放在 households/{hid}/events/{id}，用同一個 isMember 檢查即可。
 service cloud.firestore {
@@ -56,10 +57,24 @@ service cloud.firestore {
         return inv.hid == h && inv.expiresAt > request.time;
       }
 
+      match /projects/{id} {
+        allow read: if isMember(hid);
+        allow delete: if isMember(hid) && id != 'home';
+        allow create: if isMember(hid)
+          && request.resource.data.keys().hasOnly(['name', 'createdBy', 'createdAt'])
+          && okName(request.resource.data.name)
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdAt == request.time;
+        allow update: if isMember(hid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && okName(request.resource.data.name);
+      }
+
       match /expenses/{id} {
         function okExpense(e) {
           return e.keys().hasOnly(['kind', 'title', 'category', 'amount', 'date', 'paidBy', 'split', 'shares',
-              'createdBy', 'createdAt', 'updatedBy', 'updatedAt'])
+              'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'project'])
+            && (!('project' in e) || (e.project is string && e.project.size() > 0 && e.project.size() <= 40))
             && e.kind in ['expense', 'settlement']
             && e.title is string && e.title.size() <= 60
             && e.category is string && e.category.size() <= 20

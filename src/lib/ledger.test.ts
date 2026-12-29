@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { balance, monthTotals, settlement, shiftMonth, splitShares, type Entry, type Seat, type Split } from './ledger'
+import { balance, monthTotals, openProjects, settleAll, settlement, shiftMonth, splitShares, type Entry, type Seat, type Split } from './ledger'
 
-const entry = (amount: number, paidBy: Seat, split: Split = 'equal', customA = 0, date = '2026-12-10'): Entry =>
-  ({ kind: 'expense', title: '', category: 'food', amount, date, paidBy, split, shares: splitShares(amount, split, paidBy, customA) })
+const entry = (amount: number, paidBy: Seat, split: Split = 'equal', customA = 0, date = '2026-12-10', project = 'home'): Entry =>
+  ({ project, kind: 'expense', title: '', category: 'food', amount, date, paidBy, split, shares: splitShares(amount, split, paidBy, customA) })
 
 describe('分攤', () => {
   it('雙數平分', () => expect(splitShares(500, 'equal', 'a')).toEqual({ a: 250, b: 250 }))
@@ -32,6 +32,19 @@ describe('誰欠誰', () => {
     expect(owed).toBe(400)
     expect(balance([...list, settlement('b', owed, '2026-12-11')], 'a')).toBe(0)
   })
+})
+
+describe('專案', () => {
+  const trip = { ...entry(1000, 'a'), project: 'trip' }
+  const list = [entry(300, 'b'), trip]
+  it('各專案分開算', () => expect(openProjects(list, 'a')).toEqual([{ project: 'home', net: -150 }, { project: 'trip', net: 500 }]))
+  it('一次結清後，總結餘和每個專案都歸零', () => {
+    const done = [...list, ...settleAll(list, '2026-12-11')]
+    expect(balance(done, 'a')).toBe(0)
+    expect(openProjects(done, 'a')).toEqual([])
+  })
+  it('只結清一個專案，不影響其他專案', () =>
+    expect(openProjects([...list, settlement('b', 500, '2026-12-11', 'trip')], 'a')).toEqual([{ project: 'home', net: -150 }]))
 })
 
 describe('月份', () => {

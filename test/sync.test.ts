@@ -22,7 +22,7 @@ async function phone(name: string) {
 }
 const denied = (p: Promise<unknown>) => expect(p).rejects.toMatchObject({ code: 'permission-denied' })
 const dinner = (over: Partial<Entry> = {}): Entry =>
-  ({ kind: 'expense', title: '晚餐', category: 'food', amount: 501, date: '2026-12-29', paidBy: 'a', split: 'equal', shares: splitShares(501, 'equal', 'a'), ...over })
+  ({ project: 'home', kind: 'expense', title: '晚餐', category: 'food', amount: 501, date: '2026-12-29', paidBy: 'a', split: 'equal', shares: splitShares(501, 'equal', 'a'), ...over })
 const raw = (db: Firestore, hid: string, uid: string, e: object) =>
   addDoc(collection(db, 'households', hid, 'expenses'), { ...e, createdBy: uid, createdAt: serverTimestamp(), updatedBy: uid, updatedAt: serverTimestamp() })
 
@@ -85,6 +85,54 @@ describe('同步', () => {
     await until((l) => l.entries.length === 1 && l.entries[0]!.kind === 'settlement')
   })
   it('可以改名字', () => rename(two.db, hid, 'b', '小乙'))
+})
+
+describe('專案', () => {
+  const watch = (p: Phone) => {
+    let last: Ledger | undefined
+    const waiting = new Set<() => void>()
+    stops.push(firebaseLedger(p.db, hid, p.uid).watch((l) => { last = l; waiting.forEach((f) => f()) }, (e) => { throw e }))
+    return (ok: (l: Ledger) => boolean) => new Promise<Ledger>((res) => {
+      const check = () => { if (last && ok(last)) { waiting.delete(check); res(last) } }
+      waiting.add(check); check()
+    })
+  }
+  it('加入專案功能之前的舊帳會歸到家庭支出，舊版 APP 也還能記帳和修改', async () => {
+    const { project: _, ...old } = dinner({ title: '舊帳' })
+    const ref = await raw(one.db, hid, one.uid, old)
+    await updateDoc(ref, { ...old, title: '舊帳改', updatedBy: one.uid, updatedAt: serverTimestamp() })
+    const l = await watch(two)((x) => x.entries.some((e) => e.title === '舊帳改'))
+    expect(l.entries.find((e) => e.title === '舊帳改')!.project).toBe('home')
+    expect(l.projects[0]).toEqual({ id: 'home', name: '家庭支出' })
+  })
+  it('新增、改名、刪除專案都會同步', async () => {
+    const until = watch(two)
+    const mine = firebaseLedger(one.db, hid, one.uid)
+    const { id, done } = mine.addProject('日本旅遊')
+    await done
+    await mine.add(dinner({ title: '拉麵', project: id }))
+    const l = await until((x) => x.projects.length === 2 && x.entries.some((e) => e.title === '拉麵'))
+    expect(l.entries.find((e) => e.title === '拉麵')!.project).toBe(id)
+    await firebaseLedger(two.db, hid, two.uid).renameProject(id, '東京')
+    await until((x) => x.projects[1]?.name === '東京')
+    await mine.removeProject(id)
+    await until((x) => x.projects.length === 1)
+  })
+  it('預設專案可以改名兩次，但不能刪', async () => {
+    const until = watch(one)
+    const store = firebaseLedger(two.db, hid, two.uid)
+    await new Promise<void>((res, rej) => stops.push(store.watch(() => res(), rej)))
+    await store.renameProject('home', '日常')
+    await until((x) => x.projects[0]!.name === '日常')
+    await store.renameProject('home', '家用')
+    await until((x) => x.projects[0]!.name === '家用')
+    await denied(store.removeProject('home'))
+  })
+  it('外人不能讀寫專案，名稱不能空白', async () => {
+    await denied(getDocs(collection(stranger.db, 'households', hid, 'projects')))
+    await denied(firebaseLedger(stranger.db, hid, stranger.uid).addProject('入侵').done)
+    await denied(firebaseLedger(one.db, hid, one.uid).addProject('').done)
+  })
 })
 
 describe('保護', () => {

@@ -7,8 +7,8 @@ import './ui/style.css'
 import './demo.css'
 
 const ago = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return today(d) }
-const e = (n: number, title: string, category: string, amount: number, paidBy: Seat, split: Split = 'equal', customA = 0): Entry =>
-  ({ kind: 'expense', title, category, amount, date: ago(n), paidBy, split, shares: splitShares(amount, split, paidBy, customA) })
+const e = (n: number, title: string, category: string, amount: number, paidBy: Seat, split: Split = 'equal', customA = 0, project = 'home'): Entry =>
+  ({ project, kind: 'expense', title, category, amount, date: ago(n), paidBy, split, shares: splitShares(amount, split, paidBy, customA) })
 
 const forUser = memoryLedger([
   settlement('b', 1500, ago(9)),
