@@ -10,6 +10,9 @@
 Firebase 專案 `j-home-166d4`（Spark 免費方案，Firestore 在 asia-east1，電子郵件/密碼登入）。設定在 `src/config.ts`。
 改了 `firestore.rules` 要另外到 Firebase 主控台的 Firestore「規則」分頁貼上並發布。
 
+## 上線
+網址 https://verybiggest80.github.io/j-home/ （GitHub Pages，`gh-pages` 分支）。執行 `./deploy.sh` 就會建置並更新網站。
+
 ## 測試
     npm test                       # 分帳計算
     # 以下需要 Java 25
