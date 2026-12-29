@@ -1,0 +1,9 @@
+html,body,#root{height:auto}
+.demo{max-width:940px;margin:auto;padding:28px 16px 40px;text-align:center}
+.demo h1{margin:0 0 6px;font-size:34px;line-height:1.1}
+.phones{display:flex;justify-content:center;gap:clamp(16px,4vw,48px);margin-top:22px;text-align:left}
+figure{margin:0;flex:0 1 390px}figcaption{margin-top:10px;text-align:center;font-weight:600}
+.phone{height:760px;border:9px solid #242128;border-radius:46px;overflow:hidden;background:var(--bg)}
+.phone .hero,.phone .sheet>.bar{padding-top:16px}
+nav{display:none;justify-content:center;gap:8px;margin-top:16px}nav button{min-height:44px;padding:0 16px;border-radius:12px;background:var(--soft);font-weight:600}
+@media(max-width:699px){nav{display:flex}figure{display:none;flex-basis:100%}figure.front{display:block}figcaption{display:none}}
