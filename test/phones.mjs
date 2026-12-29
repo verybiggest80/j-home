@@ -52,7 +52,7 @@ try {
   await a.shot('3-entry')
   let t = Date.now()
   await a.getByRole('button', { name: '儲存' }).click()
-  await shows(b, '你欠先生', '640')
+  await shows(b, '先別買包了，You owe 先生', '640')
   console.log(`另一支手機在 ${Date.now() - t} 毫秒內看到（本機模擬）`)
 
   await b.getByRole('button', { name: '記一筆' }).click()
@@ -63,7 +63,7 @@ try {
   assert.equal(await b.getByLabel('我負擔').inputValue(), '200')
   await b.shot('4-custom-dark')
   await b.getByRole('button', { name: '儲存' }).click()
-  await shows(a, '太太欠你', '540')
+  await shows(a, '耶比！太太 owes you', '540')
 
   // 斷線時記帳，恢復連線後同步
   await a.context().setOffline(true)
@@ -71,19 +71,19 @@ try {
   await a.getByLabel('金額').fill('60')
   await a.getByRole('button', { name: /^全算太太/ }).click()
   await a.getByRole('button', { name: '儲存' }).click()
-  await shows(a, '太太欠你', '600')
+  await shows(a, '耶比！太太 owes you', '600')
   await a.getByText('等待同步').waitFor()
   await a.context().setOffline(false)
-  await shows(b, '你欠先生', '600')
+  await shows(b, '先別買包了，You owe 先生', '600')
   await a.getByText('等待同步').waitFor({ state: 'detached' })
   await a.shot('5-home'); await b.shot('6-home-dark')
 
   // 刪除與復原
   await b.getByRole('button', { name: /週末聚餐/ }).click()
   await b.getByText('刪除這筆帳').click()
-  await shows(a, '你欠太太', '40')
+  await shows(a, '先別買Vision Pro，You owe 太太', '40'); await a.shot('8-a-owes'); await shows(b, '耶比！先生 owes you', '40')
   await b.getByText('復原').click()
-  await shows(a, '太太欠你', '600')
+  await shows(a, '耶比！太太 owes you', '600')
 
   await b.getByRole('button', { name: '記錄還款' }).click()
   await b.shot('7-settle')

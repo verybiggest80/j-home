@@ -16,6 +16,9 @@ const CATEGORIES: Record<string, [string, LucideIcon]> = {
 }
 const category = (id: string) => CATEGORIES[id] ?? CATEGORIES.other!
 
+/** 欠錢時的提醒，兩人各有一句：a 是建立帳本的人，b 是用邀請碼加入的人。 */
+const DEBT_QUIP: Record<Seat, string> = { a: '先別買Vision Pro', b: '先別買包了' }
+
 const strip = (e: SavedEntry): Entry => {
   const { kind, title, category, amount, date, paidBy, split, shares } = e
   return { kind, title, category, amount, date, paidBy, split, shares }
@@ -89,7 +92,8 @@ export function LedgerScreen({ me, people, store, settings, notice }: {
             <strong>Our Balance</strong>
             {settings && <button className="icon" aria-label="設定" onClick={() => setOpen({ type: 'settings' })}><Settings /></button>}
           </div>
-          <p className="who">{!state.ready ? '讀取中' : net === 0 ? '帳都清了，只欠一個抱抱' : net > 0 ? `${them}欠你` : `你欠${them}`}</p>
+          <p className="who">{!state.ready ? '讀取中' : net === 0 ? '帳都清了，只欠一個抱抱'
+            : net > 0 ? <><span>耶比！</span>{them} owes you</> : <><span>{DEBT_QUIP[me]}，</span>You owe {them}</>}</p>
           <p className="big" data-testid="balance"><small>NT$</small>{state.ready ? money(net) : '–'}</p>
           <button className="settle" disabled={net === 0} onClick={() => setOpen({ type: 'settle' })}><HandCoins />記錄還款</button>
         </header>

@@ -17,7 +17,7 @@ svg{width:22px;height:22px;flex:none;stroke-width:1.9}
 .hero{color:#fff;padding:calc(8px + env(safe-area-inset-top)) 20px 24px;transition:background .3s}
 .hero.a{background:var(--a)}.hero.b{background:var(--b)}.hero.even{background:var(--even)}
 .hero .bar{min-height:44px;margin-right:-10px}
-.hero .who{margin-top:18px;font-size:20px;font-weight:600}
+.hero .who{margin-top:18px;font-size:20px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}.who span{display:block}
 .big{font-size:clamp(48px,17vw,68px);font-weight:700;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .big small{font-size:20px;letter-spacing:0;margin-right:6px;font-weight:600}
 .settle{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;margin-top:16px;border-radius:22px;background:#fff;color:#1d1a20;font-weight:600}
