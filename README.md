@@ -1,4 +1,4 @@
-# 我們的帳（J-Home APP）
+# Our Balance（J-Home APP）
 
 夫妻兩人共用的記帳網頁 APP（PWA），資料放在 Firebase（免費 Spark 方案），用 iPhone 的 Safari 加入主畫面使用。
 

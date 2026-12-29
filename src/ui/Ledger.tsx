@@ -86,10 +86,10 @@ export function LedgerScreen({ me, people, store, settings, notice }: {
       <div className="scroller" inert={open !== null}>
         <header className={`hero ${owedTo ?? 'even'}`}>
           <div className="bar">
-            <strong>我們的帳</strong>
+            <strong>Our Balance</strong>
             {settings && <button className="icon" aria-label="設定" onClick={() => setOpen({ type: 'settings' })}><Settings /></button>}
           </div>
-          <p className="who">{!state.ready ? '讀取中' : net === 0 ? '目前互不相欠' : net > 0 ? `${them}欠你` : `你欠${them}`}</p>
+          <p className="who">{!state.ready ? '讀取中' : net === 0 ? '帳都清了，只欠一個抱抱' : net > 0 ? `${them}欠你` : `你欠${them}`}</p>
           <p className="big" data-testid="balance"><small>NT$</small>{state.ready ? money(net) : '–'}</p>
           <button className="settle" disabled={net === 0} onClick={() => setOpen({ type: 'settle' })}><HandCoins />記錄還款</button>
         </header>

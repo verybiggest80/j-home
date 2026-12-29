@@ -19,6 +19,6 @@ try {
   root.render(<App auth={auth} db={db} />)
 } catch (e) {
   console.error(e)
-  root.render(<main className="gate"><h1>我們的帳</h1><p>打不開，請確認網路後重新開啟。</p></main>)
+  root.render(<main className="gate"><h1>Our Balance</h1><p>打不開，請確認網路後重新開啟。</p></main>)
 }
 if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js')

@@ -43,7 +43,7 @@ try {
   await b.getByText('我有邀請碼').click()
   await b.getByLabel('對方給你的邀請碼').fill(code)
   await b.getByRole('button', { name: '加入', exact: true }).click()
-  await shows(b, '目前互不相欠', '0')
+  await shows(b, '帳都清了，只欠一個抱抱', '0')
   await a.getByText('太太還沒加入').waitFor({ state: 'detached' })
 
   await a.getByRole('button', { name: '記一筆' }).click()
@@ -88,7 +88,7 @@ try {
   await b.getByRole('button', { name: '記錄還款' }).click()
   await b.shot('7-settle')
   await b.getByRole('button', { name: '儲存' }).click()
-  await shows(a, '目前互不相欠', '0'); await shows(b, '目前互不相欠', '0')
+  await shows(a, '帳都清了，只欠一個抱抱', '0'); await shows(b, '帳都清了，只欠一個抱抱', '0')
 
   // 重新開啟後仍保持登入、資料還在
   await a.reload()

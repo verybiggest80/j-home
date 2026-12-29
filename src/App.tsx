@@ -7,7 +7,7 @@ import { other, type Seat } from './lib/ledger'
 import { AuthGate, InstallTip, SetupGate, useSubmit } from './ui/Gate'
 import { LedgerScreen, Sheet } from './ui/Ledger'
 
-const Message = ({ text }: { text: string }) => <main className="gate"><h1>我們的帳</h1><p>{text}</p></main>
+const Message = ({ text }: { text: string }) => <main className="gate"><h1>Our Balance</h1><p>{text}</p></main>
 
 export function App({ auth, db }: { auth: Auth; db: Firestore }) {
   const [user, setUser] = useState<User | null | undefined>()

@@ -57,7 +57,7 @@ export function AuthGate({ onLogin, onSignup, onReset }: {
   }
   return (
     <main className="gate">
-      <h1>我們的帳</h1>
+      <h1>Our Balance</h1>
       <InstallTip />
       <form onSubmit={go}>
         <label className="field"><span>電子郵件</span>
